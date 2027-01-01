@@ -1,0 +1,11 @@
+[general]
+name=Böschungsschraffen
+description=Schraffen zwischen OK und UK aus Linien oder zwei Polygonen
+qgisMinimumVersion=3.34
+version=0.3.0
+author=WebGIS Amt Eiderkanal
+email=
+about=Aktiver Layer mit Feld typ, Werte ok und uk. Auswahl oder alle Objekte. Neue Ausgabe pro Lauf.
+category=Vector
+icon=icon.svg
+experimental=True
