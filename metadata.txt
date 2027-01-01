@@ -1,11 +1,20 @@
 [general]
-name=Böschungsschraffen
-description=Schraffen zwischen OK und UK aus Linien oder zwei Polygonen
+name=Hachure Designer
+description=Create editable, tapered slope hachure polygons between crest and toe lines or nested polygons.
+description[de]=Erzeugt bearbeitbare Böschungsschraffen als Polygone zwischen Ober- und Unterkanten.
+about=Draw alternating long and short hachures from open lines, rings or two nested polygons. Optionally create filled slope areas with per-feature colour, opacity and outline. Choose widths at both ends and reproducible variation for historical maps. Requires a projected layer in metres with a typ or klasse field containing ok and uk. English and German interface. Uses only PyQGIS, bundled Qt bindings and the Python standard library. GeoPackage output uses bundled GDAL/OGR and sqlite3. No additional installation required. Automated tests on Windows 11 with QGIS 3.44.15 and 4.2.3.
+version=0.4.0
 qgisMinimumVersion=3.34
-version=0.3.0
+qgisMaximumVersion=4.99
+supportsQt6=True
 author=WebGIS Amt Eiderkanal
-email=
-about=Aktiver Layer mit Feld typ, Werte ok und uk. Auswahl oder alle Objekte. Neue Ausgabe pro Lauf.
+email=qgis@9gradost.de
+homepage=https://github.com/Nils-Sch/QGIS-Boeschungsschraffen#readme
+repository=https://github.com/Nils-Sch/QGIS-Boeschungsschraffen
+tracker=https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/issues
+license=GPL-3.0
 category=Vector
-icon=icon.svg
+tags=hachures,embankment,cartography,historical maps,Böschungsschraffen
 experimental=True
+icon=icon.svg
+changelog=0.4.0 - Live selection with Apply, optional slope area polygons, shared GeoPackage output, English and German interface, Qt 6 support, documentation and example data.

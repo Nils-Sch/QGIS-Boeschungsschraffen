@@ -1,54 +1,146 @@
-# Böschungsschraffen für QGIS
+# Hachure Designer 0.4.0
 
-Das Plugin zeichnet zwischen Oberkante (OK) und Unterkante (UK) einer Böschung abwechselnd lange und kurze Schraffen. Jede Schraffe ist ein eigenes Polygon. Breite und Länge lassen sich variieren, etwa für die Rekonstruktion historischer Karten.
+**Böschungsschraffen und farbige Böschungsflächen für QGIS** · Editable slope hachures and fills for QGIS
 
-**[Boeschungsschraffen.zip herunterladen](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/refs/heads/main/Boeschungsschraffen.zip)** · Version 0.3.0 · experimentell · QGIS ab 3.34 laut Plugin-Metadaten
+[Hachure-Designer-0.4.0.zip](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/releases/download/v0.4.0/Hachure-Designer-0.4.0.zip) · Experimental · GPL-3.0
 
-<img src="Boeschungsschraffen_Abb_3.png" width="620" alt="Lange und kurze Schraffen entlang einer offenen Böschung mit enger Kurve">
+| Historische Karte · Historical map | Vektordaten · Vector layers |
+|---|---|
+| ![Böschungen auf historischer Karte](HD040_1.png) | ![Gleiche Schraffen und Flächen ohne Hintergrund](HD040_2.png) |
 
-## Installation
+[Deutsch](#deutsch) · [English](#english) · [GitHub](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen) · [Issues](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/issues)
 
-In QGIS unter **Erweiterungen → Erweiterungen verwalten und installieren → Aus ZIP installieren** die verlinkte Datei auswählen. Die ZIP bleibt gepackt. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Ordnerstruktur.
+## Deutsch
 
-## Erste Böschung zeichnen
+**Experimentelle Version 0.4.0** · WebGIS Amt Eiderkanal
 
-1. Einen Linienlayer in einem Koordinatensystem mit der Einheit Meter anlegen. Ein Textfeld `typ` hinzufügen. Fehlt es, verwendet das Plugin `klasse`.
-2. Zwei etwa parallele Linien zeichnen. Der Oberkante den Wert `ok` und der Unterkante `uk` geben. Änderungen speichern und beide Linien auswählen.
-3. **Böschungsschraffen** starten, Kantenlayer wählen und die Kantenform auf **Offene Linien** setzen. Die Endpunkte dürfen offen bleiben.
-4. Zum Ausprobieren **Neuer temporärer Layer** wählen und mit **OK** bestätigen. Für ein dauerhaftes Ergebnis ein neues GeoPackage anlegen oder den temporären Layer exportieren.
+### Voraussetzungen und Tests
 
-## Beispiel aus der historischen Kartografie
+| QGIS Desktop unter Windows 11 | Python | Qt | Automatisierter Test |
+|---|---|---|---|
+| 3.44.15 Solothurn | 3.12.15 | 5.15.13 | bestanden |
+| 4.2.3 Belém do Pará | 3.12.15 | 6.11.0 | bestanden |
 
-Bei der Digitalisierung der Karte von Rendsburg um 1860 entstehen aus denselben Kanten sowohl geschlossene Formen als auch offene Böschungen. Besonders gut lässt sich die Auffächerung der Schraffen am unteren linken Bogen vergleichen.
+Der Bereich 3.34–4.99 in den Metadaten gibt die vorgesehenen Versionen an. Getestet wurden die beiden oben genannten Installationen. Für Linux und macOS liegen keine Testergebnisse vor.
 
-| Historische Karte mit Schraffen | Kanten und Schraffen ohne Hintergrund |
-|:---:|:---:|
-| <img src="Boeschungsschraffen_Abb_5.png" width="410" alt="Schraffen auf dem historischen Kartenscan"> | <img src="Boeschungsschraffen_Abb_2.png" width="410" alt="Offene und geschlossene Kanten mit erzeugten Schraffen"> |
+**Abhängigkeiten.** QGIS Desktop mit Python-Unterstützung, PyQGIS, Qt über `qgis.PyQt` und die Python-Standardbibliothek genügen. Für GeoPackage nutzt das Werkzeug den mitgelieferten GDAL/OGR-Treiber und `sqlite3`. Keine weiteren Plugins, pip-Pakete, Konten oder Webdienste erforderlich.
 
-### Im Kartenbild
+**Testumfang.** Der automatisierte Test verwendet den echten Dialog mit einer simulierten QGIS-Hauptoberfläche. Er setzt die Auswahl per API und prüft zwei aufeinanderfolgende Paare, Anwenden und OK, temporäre Ausgaben, erneutes Öffnen, Entfernen des Quelllayers und Entladen. Die Beispielgeometrien ergeben mit den Standardwerten 74 Schraffen und zwei Flächen. Der Test schreibt beide Tabellen in ein GeoPackage, prüft die Objektzahlen und die Gültigkeit der beiden Flächen und erkennt einen bereits belegten Tabellennamen. Mausbedienung und Installation im Erweiterungsmanager sind separate Praxistests.
 
-<img src="Boeschungsschraffen_Abb_1.png" width="680" alt="Schraffen zwischen Wegen und Einfriedigungen auf der kolorierten Karte">
+### Schnellstart
 
-## Geschlossene Formen und mehrere Paare
+Für die manuelle Installation die gepackte Datei **Hachure-Designer-0.4.0.zip** verwenden. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Verzeichnisstruktur.
 
-Geschlossene Linien als zwei Ringe zeichnen. Bei Polygonen zwei separate, ineinanderliegende Flächen ohne Löcher verwenden. Jede Kante muss zusammenhängend und frei von Selbstschnitten sein.
+Hachure Designer erzeugt lange und kurze Böschungsschraffen als einzeln bearbeitbare Polygone. Die Oberfläche folgt der QGIS-Sprache. Für andere Sprachen als Deutsch erscheint Englisch.
 
-Ohne Auswahl berücksichtigt das Plugin alle OK- und UK-Objekte des Eingabelayers. Die Anzahl muss übereinstimmen. Das Plugin ordnet die Kanten nach räumlicher Ähnlichkeit zu. Bei dicht beieinanderliegenden Böschungen empfiehlt es sich, jeweils nur ein Paar auszuwählen.
+1. In QGIS unter **Erweiterungen verwalten und installieren** die ZIP-Datei installieren und die Erweiterung aktivieren.
+2. Für den ersten Test die mitgelieferte Datei **example.geojson** als Vektorlayer laden. Sie enthält ein offenes und ein geschlossenes Paar im KBS EPSG:25832. Die Koordinaten sind frei erfunden.
+3. Im Menü **Vektor** den **Hachure Designer** starten. Ohne Auswahl werden alle Paare verarbeitet. Mit automatischer Kantenform und temporärer Ausgabe beginnen.
+4. Zum Vergleich die Variation auf 0 setzen oder die Breite unten auf 0 reduzieren, um spitz zulaufende Schraffen zu erzeugen. Die kurze Schraffe wird als Anteil der lokalen Böschungsbreite angegeben.
 
-## Einstellungen und Ausgabe
+| Werkzeugleiste · Toolbar | Menü · Menu |
+|---|---|
+| ![Hachure Designer](HD040_6.png) | ![Vektor → Hachure Designer → Hachure Designer](HD040_7.png) |
 
-Im Beispiel liest das Plugin 56 Kanten aus dem Feld `typ` von `Top_Boeschung`. Mit **Nur ergänzen** kommen neue Paare zum Layer `Top_Schraffen` hinzu.
+### Kanten vorbereiten
 
-<img src="Boeschungsschraffen_Abb_4.png" width="590" alt="Plugin-Dialog mit Abstand, Länge, Breiten, Variation und Ausgabeoptionen">
+| Feld | Inhalt |
+|---|---|
+| `typ` | Text. `ok` für die Oberkante, `uk` für die Unterkante |
+| `klasse` | Ersatzfeld, das nur bei fehlendem Feld `typ` gelesen wird |
 
-## Weiterarbeiten
+Groß- und Kleinschreibung sowie Leerzeichen am Rand der Werte spielen keine Rolle.
 
-Ist ein Ausgabelayer im Projekt verknüpft, lässt er sich erneut verwenden. **Nur ergänzen** behält vorhandene Paare bei. Beim Aktualisieren ohne diese Option werden die Schraffen der bearbeiteten Paare ersetzt. Anschließend die Layeränderungen speichern.
+Eigene Daten brauchen ein projiziertes KBS mit Metern. Beide Kanten liegen als separate Objekte im gleichen Layer. Alternativ zwei ineinanderliegende Polygone ohne Löcher verwenden. Bei dicht benachbarten Kanten jeweils ein Paar auswählen. Eingaben vor dem Erzeugen speichern, damit die Objekt-IDs stabil bleiben.
 
-Für eine historische Darstellung können die Kanten nach dem Erzeugen ausgeblendet werden. Die Schraffen bleiben als eigenständige Geometrien erhalten.
+Bei verknüpfter Ausgabe schützt **Nur ergänzen** bestehende Paare. Ohne Haken werden bearbeitete Paare einschließlich manueller Korrekturen ersetzt. Nach dem Aktualisieren Layeränderungen speichern. Temporäre Ergebnisse vor dem Schließen exportieren.
 
-## Prüfsumme
+### Auswahl und Ausgabe
 
-SHA-256 von `Boeschungsschraffen.zip`
+**Ein Werkzeug für alle Ausgaben.** Kantenlayer wählen, **Kanten in der Karte auswählen** anklicken und ein Rechteck über OK und UK ziehen. Die Auswahl wird im offenen Dialog angezeigt. Unter **Erzeugen** Schraffen, Flächen oder beides wählen. **Anwenden** lässt das Fenster für das nächste Paar offen. **OK** verarbeitet die Auswahl und schließt das Fenster. Ohne Auswahl werden alle Paare verarbeitet.
 
-`3fe5e3e5524e643cecd45c5a21f3c7ce4c87ce18e49cf0128b6df91543abfe52`
+**Nur Böschungsflächen aus vorhandenen Schraffen** – Im verknüpften Schraffenlayer eine oder mehrere Schraffen auswählen. Pro Kantenpaar entsteht eine vollständige Fläche. Ohne Auswahl werden alle Schraffen dieses Layers berücksichtigt. Der ursprüngliche Kantenlayer muss geladen sein. Alternativ direkt OK und UK im Kantenlayer auswählen. Füllfarbe, Deckkraft und Umrandung einstellen und bestätigen. Die Schraffen bleiben unverändert.
+
+| Kanten und Ausgabe · Edges and output | Flächenstil · Area style |
+|---|---|
+| ![Dialog für Kantenpaar und Schraffen](HD040_4.png) | ![Grüne Füllung mit 45 Prozent Deckkraft und gestricheltem Rand](HD040_3.png) |
+
+Die Dialogbilder zeigen eine individuelle Einstellung. Bei **100 %** für die kurze Schraffe wird die volle Breite angestrebt. Negative Objekt-IDs können vor dem Speichern auftreten. Für spätere Aktualisierungen die Kanten zuerst speichern.
+
+### Böschungsflächen
+
+**Erzeugen** bietet nur Schraffen (Standard), beides oder nur Böschungsflächen. Für die nachträgliche Färbung die ursprünglichen Kanten auswählen und **Nur Böschungsflächen** wählen. Das funktioniert auch ohne vorhandene Schraffen. Offene Kanten werden an den Enden verbunden. Bei geschlossenen Ringen bleibt die Mitte frei.
+
+Mit **Füllfarbe, Deckkraft und Umrandung** die Darstellung wählen. Die Felder **farbe** (#RRGGBB), **deckkraft** (0 bis 100) und **rand** (no, solid, dash) sind je Fläche editierbar. Der Standard ist Ocker mit 35 % Deckkraft ohne Rand.
+
+**Wie Schraffenausgabe** legt die Flächen temporär oder als eigene Tabelle **Top_Boeschungsflaechen** im selben GeoPackage an. **Neue Tabelle in GeoPackage** erlaubt auch die Wahl einer bestehenden Datei. Gleichnamige Tabellen werden abgelehnt. Zum Ergänzen den verknüpften Layer verwenden und das Projekt für die Verknüpfung speichern. **Nur ergänzen** wirkt für beide Ausgaben separat. Für eine neue Farbe bei bestehenden Flächen nur die gewünschten Kanten auswählen, **Nur Böschungsflächen** wählen und den Haken bei **Nur ergänzen** entfernen. Die ausgewählten Flächen werden aus den Kanten neu aufgebaut und manuelle Änderungen an diesen Flächen gehen verloren.
+
+![Schraffen entlang einer gebogenen Böschung mit Detailansicht](HD040_5.png)
+
+*Gebogene Böschung auf einer historischen Karte · Curved slope on a historical map.*
+
+### Fehler eingrenzen
+
+- Bei unerwarteten Zuordnungen genau eine OK und eine UK auswählen. Ohne Auswahl verarbeitet das Werkzeug alle passenden Objekte.
+- Wenn ein Streifen ungültig ist, Selbstschnitte, sich kreuzende Kanten und die Lage der Endpunkte prüfen. Für kurze offene Linien bei Bedarf **Offene Linien** vorgeben.
+- Bei geänderten Kanten die Schraffen aktualisieren oder die ursprünglichen Kanten als Eingabe wählen. Sehr lange Abschnitte bei entsprechender Meldung aufteilen.
+
+## English
+
+**Experimental release 0.4.0** · WebGIS Amt Eiderkanal
+
+### Requirements and tests
+
+| QGIS Desktop on Windows 11 | Python | Qt | Automated test |
+|---|---|---|---|
+| 3.44.15 Solothurn | 3.12.15 | 5.15.13 | passed |
+| 4.2.3 Belém do Pará | 3.12.15 | 6.11.0 | passed |
+
+The metadata declares versions 3.34–4.99. Only the two installations above were tested. Linux and macOS remain untested.
+
+QGIS Desktop with Python support provides PyQGIS, Qt via `qgis.PyQt` and the Python standard library. GeoPackage output uses the bundled GDAL/OGR driver and `sqlite3`. No additional plugins, pip packages, accounts or web services are required.
+
+The automated test uses the real dialog with a simulated host interface and API selections. It exercises two consecutive pairs, Apply and OK, temporary layers, reopening, source removal and plugin unload. With default settings the example produces 74 hachures and two areas. The test writes both tables to one GeoPackage, checks feature counts and area validity and detects a duplicate table name. Mouse interaction and installation through the plugin manager require separate manual testing.
+
+### Quick start
+
+For manual installation use **Hachure-Designer-0.4.0.zip**. The GitHub source archive has a different layout.
+
+Hachure Designer generates editable polygons between crest and toe edges. It alternates long and short hachures and supports repeatable variation for historical cartography.
+
+1. Open **Manage and Install Plugins** in QGIS, choose **Install from ZIP** and enable the plugin.
+2. Load **example.geojson** as a vector layer. It contains synthetic open and closed pairs in EPSG:25832.
+3. Open **Vector** and start **Hachure Designer**. Leave all features unselected and use automatic pairing and a temporary output.
+4. Try zero variation for a regular pattern or zero tip width for pointed ends. Short length is a percentage of the local slope width.
+
+### Prepare the edges
+
+Use a projected layer in metres. Mark separate edges in the same layer with **ok** (crest) and **uk** (toe) in **typ**, or **klasse** if typ is absent. Values are case-insensitive and surrounding spaces are ignored. Two nested polygons without holes are also supported. Select one pair at a time for closely spaced slopes. Save source edits first to keep feature IDs stable.
+
+For a linked output, **Append only** preserves existing pairs. Clearing it replaces processed pairs including manual changes. Save layer edits after updating. Export temporary results before closing the project.
+
+The dialog screenshots above show custom settings. At 100% short length, both types aim to span the full width. Negative IDs may be temporary. Save edges before generating persistent outputs.
+
+### Slope areas
+
+**One tool for all outputs.** Choose the edge layer and click **Select edges on map**. Drag a rectangle over both edges. The dialog shows the current selection. Choose hachures, areas or both. **Apply** keeps the window open for the next pair. **OK** processes the selection and closes the window. An empty selection uses all pairs.
+
+**Slope areas from existing hachures** – Select hachures in the linked output layer, or clear the selection to use all its hachures. Each pair produces one complete area using the original loaded edges. Alternatively select crest and toe in the edge layer. Choose colour, opacity and outline. Hachures remain unchanged.
+
+Choose hachures only (default), both, or areas only. To add colour later, select the original edge pairs and choose **Slope areas only**. Open ends are connected. Nested rings leave a hole. The fill defaults to ochre at 35% opacity without an outline. Edit **farbe** (#RRGGBB), **deckkraft** (0 to 100) and **rand** (no, solid, dash) per feature.
+
+**Same as hachure output** creates a temporary layer or adds a separate **Top_Boeschungsflaechen** table to the same GeoPackage. New tables can also be added to existing files. Name conflicts are rejected. Save the project to retain output links. Append only applies independently to each linked output. To restyle selected pairs, choose areas only and disable append only. This rebuilds matching areas from the edges and replaces manual corrections to those areas.
+
+### Troubleshooting
+
+- If pairing is ambiguous, select one crest and one toe. An empty selection processes all matching features.
+- For invalid strips check self-intersections, crossing edges and endpoints. Choose **Open lines** for short open edges if needed.
+- If source edges changed, update the hachures or choose the original edges as input. Split very long sections if prompted.
+
+## License
+
+GNU General Public License v3.0 · [LICENSE](LICENSE)
+
+SHA-256 · Hachure-Designer-0.4.0.zip
+
+`2146912f36a13f8d200096ba20d81a30379e82a5ef2b2e09f6e59463db032d71`
