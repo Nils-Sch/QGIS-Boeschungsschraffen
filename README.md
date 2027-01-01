@@ -1,8 +1,8 @@
-# Hachure Designer 0.4.0
+# Hachure Designer 0.4.1
 
 **Böschungsschraffen und farbige Böschungsflächen für QGIS** · Editable slope hachures and fills for QGIS
 
-[Hachure-Designer-0.4.0.zip](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/releases/download/v0.4.0/Hachure-Designer-0.4.0.zip) · Experimental · GPL-3.0
+[Hachure-Designer-0.4.1.zip](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/releases/download/v0.4.1/Hachure-Designer-0.4.1.zip) · Experimental · GPL-3.0
 
 | Historische Karte · Historical map | Vektordaten · Vector layers |
 |---|---|
@@ -12,7 +12,9 @@
 
 ## Deutsch
 
-**Experimentelle Version 0.4.0** · WebGIS Amt Eiderkanal
+**Experimentelle Version 0.4.1** · WebGIS Amt Eiderkanal
+
+**Neu in 0.4.1** Die Variation wird für jede Schraffe und Eigenschaft einzeln berechnet. Vorhandene Geometrien bleiben erhalten. Bei einer Neuberechnung mit Variation kann sich das Muster gegenüber 0.4.0 ändern.
 
 ### Voraussetzungen und Tests
 
@@ -29,7 +31,7 @@ Der Bereich 3.34–4.99 in den Metadaten gibt die vorgesehenen Versionen an. Get
 
 ### Schnellstart
 
-Für die manuelle Installation die gepackte Datei **Hachure-Designer-0.4.0.zip** verwenden. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Verzeichnisstruktur.
+Für die manuelle Installation die gepackte Datei **Hachure-Designer-0.4.1.zip** verwenden. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Verzeichnisstruktur.
 
 Hachure Designer erzeugt lange und kurze Böschungsschraffen als einzeln bearbeitbare Polygone. Die Oberfläche folgt der QGIS-Sprache. Für andere Sprachen als Deutsch erscheint Englisch.
 
@@ -87,7 +89,9 @@ Mit **Füllfarbe, Deckkraft und Umrandung** die Darstellung wählen. Die Felder 
 
 ## English
 
-**Experimental release 0.4.0** · WebGIS Amt Eiderkanal
+**Experimental release 0.4.1** · WebGIS Amt Eiderkanal
+
+**New in 0.4.1** Variation is derived separately for each stroke and property. Existing geometries stay unchanged. Regenerating with variation may produce a different pattern from 0.4.0.
 
 ### Requirements and tests
 
@@ -104,7 +108,7 @@ The automated test uses the real dialog with a simulated host interface and API 
 
 ### Quick start
 
-For manual installation use **Hachure-Designer-0.4.0.zip**. The GitHub source archive has a different layout.
+For manual installation use **Hachure-Designer-0.4.1.zip**. The GitHub source archive has a different layout.
 
 Hachure Designer generates editable polygons between crest and toe edges. It alternates long and short hachures and supports repeatable variation for historical cartography.
 
@@ -141,6 +145,6 @@ Choose hachures only (default), both, or areas only. To add colour later, select
 
 GNU General Public License v3.0 · [LICENSE](LICENSE)
 
-SHA-256 · Hachure-Designer-0.4.0.zip
+SHA-256 · Hachure-Designer-0.4.1.zip
 
-`2146912f36a13f8d200096ba20d81a30379e82a5ef2b2e09f6e59463db032d71`
+`d561037dc21cf363cab25506bdd912b95a5c1640297c5e48b74bfaab13bbb537`

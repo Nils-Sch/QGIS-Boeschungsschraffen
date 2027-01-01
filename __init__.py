@@ -5,7 +5,7 @@ from qgis.core import QgsGeometry as G, QgsPointXY as P, QgsVectorLayer, QgsFeat
 from math import ceil
 import bisect
 import os
-import random
+import hashlib
 
 
 def tr(de, en):
@@ -104,11 +104,14 @@ def generate(a, b, spacing, short, width, tol, variation, bottom=0.17, jitter=0,
             return 2 * v[-1] - station(2 * total - t)
         k = max(1, bisect.bisect_left(u, t))
         return v[k - 1] + (v[k] - v[k - 1]) * (t - u[k - 1]) / (u[k] - u[k - 1])
-    rng = random.Random(1860)
-    feet = random.Random(1877)
+    def offset(index, channel):
+        """Stable cartographic variation in [-1, 1], independent for each property."""
+        key = f'{index}/{channel}'.encode('ascii')
+        sample = hashlib.sha256(key).digest()[:4]
+        return 2.0 * int.from_bytes(sample, 'big') / 4294967295.0 - 1.0
     used = []
     for i in range(count):
-        t = pitch * (i + 0.5 + rng.uniform(-variation, variation))
+        t = pitch * (i + 0.5 + variation * offset(i, 'spacing'))
         s = sum((station(t + j * min(pitch, total / 10) * 0.45) for j in range(-4, 5))) / 9
         s = 0.93 * s + 0.07 * t * a.length() / total
         p = a.interpolate(s).asPoint()
@@ -116,15 +119,15 @@ def generate(a, b, spacing, short, width, tol, variation, bottom=0.17, jitter=0,
         size = p.distance(q)
         if size < 0.05:
             continue
-        fraction = short * rng.uniform(1 - variation, 1 + variation) if i % 2 else 1
+        fraction = short * (1 + variation * offset(i, 'length')) if i % 2 else 1
         end = P(p + (q - p) * min(1, fraction))
         dx, dy = ((q.x() - p.x()) / size, (q.y() - p.y()) / size)
         ds = (station(t + pitch * 0.45) - station(t - pitch * 0.45)) / 0.9
-        w = min(width * 0.5 * rng.uniform(1 - variation, 1 + variation), max(0.16, ds * 0.35))
+        w = min(width * 0.5 * (1 + variation * offset(i, 'width')), max(0.16, ds * 0.35))
 
         def side(pt, r):
             return P(pt.x() - dy * r, pt.y() + dx * r)
-        foot = bottom * 0.5 * feet.uniform(1 - jitter, 1 + jitter)
+        foot = bottom * 0.5 * (1 + jitter * offset(i, 'tip'))
         tips = [side(end, foot), side(end, -foot)] if foot > 0 else [end]
         geom = ring([side(p, w), *tips, side(p, -w)]).intersection(zone)
         if geom.isEmpty() or geom.area() < 0.001:
@@ -203,7 +206,6 @@ def build(layer, spacing=2.5, short=0.52, width=0.76, tol=1.1, variation=0.08, b
     for f, h, expected in (matched() if pairs is None else pairs):
         a = points(f)
         before = len(records)
-        import hashlib
         pair = hashlib.sha256(bytes(f.geometry().asWkb()) + bytes(h.geometry().asWkb())).hexdigest()
         if expected is not None and pair != expected:
             raise ValueError(tr('Kanten wurden geändert. Bitte Schraffen aktualisieren oder den Kantenlayer wählen.',
