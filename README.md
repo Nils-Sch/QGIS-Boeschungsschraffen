@@ -1,20 +1,26 @@
-# Hachure Designer 0.4.1
+# Hachure Designer 0.4.2
 
 **Böschungsschraffen und farbige Böschungsflächen für QGIS** · Editable slope hachures and fills for QGIS
 
-[Hachure-Designer-0.4.1.zip](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/releases/download/v0.4.1/Hachure-Designer-0.4.1.zip) · Experimental · GPL-3.0
+[Hachure-Designer-0.4.2.zip](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/releases/download/v0.4.2/Hachure-Designer-0.4.2.zip) · Experimental · GPL-3.0
 
 | Historische Karte · Historical map | Vektordaten · Vector layers |
 |---|---|
-| ![Böschungen auf historischer Karte](HD040_1.png) | ![Gleiche Schraffen und Flächen ohne Hintergrund](HD040_2.png) |
+| ![Böschungen auf historischer Karte · Slopes on a historical map](HD040_1.png) | ![Schraffen und Flächen · Hachures and fills without the basemap](HD040_2.png) |
 
 [Deutsch](#deutsch) · [English](#english) · [GitHub](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen) · [Issues](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/issues)
 
 ## Deutsch
 
-**Experimentelle Version 0.4.1** · WebGIS Amt Eiderkanal
+### Entwicklung und KI-Unterstützung
 
-**Neu in 0.4.1** Die Variation wird für jede Schraffe und Eigenschaft einzeln berechnet. Vorhandene Geometrien bleiben erhalten. Bei einer Neuberechnung mit Variation kann sich das Muster gegenüber 0.4.0 ändern.
+Nils Schneekloth hat Hachure Designer im unabhängigen privaten Projekt **WebGIS Eiderkanal** gemeinsam mit **ChatGPT (OpenAI)** entwickelt. Nils erarbeitete das fachliche Konzept und die kartografischen Anforderungen, testete das Werkzeug in der Praxis und bewertete die Ergebnisse. ChatGPT erzeugte den Programmcode und unterstützte die Dokumentation.
+
+**Experimentelle Version 0.4.2** · WebGIS Eiderkanal
+
+**Neu in 0.4.2** Die zweisprachige Anleitung und die Angaben zur Entwicklung wurden ergänzt. Der Programmcode ist gegenüber 0.4.1 unverändert.
+
+**Seit 0.4.1** Die Variation wird für jede Schraffe und Eigenschaft einzeln berechnet. Vorhandene Geometrien bleiben erhalten. Bei einer Neuberechnung mit Variation kann sich das Muster gegenüber 0.4.0 ändern.
 
 ### Voraussetzungen und Tests
 
@@ -27,17 +33,17 @@ Der Bereich 3.34–4.99 in den Metadaten gibt die vorgesehenen Versionen an. Get
 
 **Abhängigkeiten.** QGIS Desktop mit Python-Unterstützung, PyQGIS, Qt über `qgis.PyQt` und die Python-Standardbibliothek genügen. Für GeoPackage nutzt das Werkzeug den mitgelieferten GDAL/OGR-Treiber und `sqlite3`. Keine weiteren Plugins, pip-Pakete, Konten oder Webdienste erforderlich.
 
-**Testumfang.** Der automatisierte Test verwendet den echten Dialog mit einer simulierten QGIS-Hauptoberfläche. Er setzt die Auswahl per API und prüft zwei aufeinanderfolgende Paare, Anwenden und OK, temporäre Ausgaben, erneutes Öffnen, Entfernen des Quelllayers und Entladen. Die Beispielgeometrien ergeben mit den Standardwerten 74 Schraffen und zwei Flächen. Der Test schreibt beide Tabellen in ein GeoPackage, prüft die Objektzahlen und die Gültigkeit der beiden Flächen und erkennt einen bereits belegten Tabellennamen. Mausbedienung und Installation im Erweiterungsmanager sind separate Praxistests.
+**Testumfang.** Der automatisierte Test verwendet den echten Dialog mit einer simulierten QGIS-Hauptoberfläche. Er setzt die Auswahl per API und prüft zwei aufeinanderfolgende Paare, Anwenden und OK, temporäre Ausgaben, erneutes Öffnen, Entfernen des Quelllayers und Entladen. Die Beispielgeometrien ergeben bei kombinierter Ausgabe mit den Standardwerten 74 Schraffen und zwei Flächen. Der Test schreibt beide Tabellen in ein GeoPackage, prüft die Objektzahlen und die Gültigkeit der beiden Flächen und erkennt einen bereits belegten Tabellennamen. Mausbedienung und Installation im Erweiterungsmanager sind separate Praxistests.
 
 ### Schnellstart
 
-Für die manuelle Installation die gepackte Datei **Hachure-Designer-0.4.1.zip** verwenden. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Verzeichnisstruktur.
+Für die manuelle Installation die gepackte Datei **Hachure-Designer-0.4.2.zip** verwenden. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Verzeichnisstruktur.
 
 Hachure Designer erzeugt lange und kurze Böschungsschraffen als einzeln bearbeitbare Polygone. Die Oberfläche folgt der QGIS-Sprache. Für andere Sprachen als Deutsch erscheint Englisch.
 
 1. In QGIS unter **Erweiterungen verwalten und installieren** die ZIP-Datei installieren und die Erweiterung aktivieren.
 2. Für den ersten Test die mitgelieferte Datei **example.geojson** als Vektorlayer laden. Sie enthält ein offenes und ein geschlossenes Paar im KBS EPSG:25832. Die Koordinaten sind frei erfunden.
-3. Im Menü **Vektor** den **Hachure Designer** starten. Ohne Auswahl werden alle Paare verarbeitet. Mit automatischer Kantenform und temporärer Ausgabe beginnen.
+3. Im Menü **Vektor** den **Hachure Designer** starten. Ohne Auswahl werden alle Paare verarbeitet. Für das Testbeispiel **Automatisch je Paar**, **Schraffen und Böschungsflächen** und temporäre Ausgabe wählen.
 4. Zum Vergleich die Variation auf 0 setzen oder die Breite unten auf 0 reduzieren, um spitz zulaufende Schraffen zu erzeugen. Die kurze Schraffe wird als Anteil der lokalen Böschungsbreite angegeben.
 
 | Werkzeugleiste · Toolbar | Menü · Menu |
@@ -58,6 +64,16 @@ Eigene Daten brauchen ein projiziertes KBS mit Metern. Beide Kanten liegen als s
 Bei verknüpfter Ausgabe schützt **Nur ergänzen** bestehende Paare. Ohne Haken werden bearbeitete Paare einschließlich manueller Korrekturen ersetzt. Nach dem Aktualisieren Layeränderungen speichern. Temporäre Ergebnisse vor dem Schließen exportieren.
 
 ### Auswahl und Ausgabe
+
+| Einstellung | Wirkung |
+|---|---|
+| Abstand (m) | Zielabstand der Schraffen entlang der Oberkante |
+| Kurze Schraffe (%) | Anteil der örtlichen Böschungsbreite |
+| Breite an OK / Breite unten (m) | Breite am Ansatz und am Ende der Schraffe |
+| Zufall unten (± %) | Variation der Endbreite |
+| Ringschluss bis (m) | Toleranz für das Schließen von Linienenden |
+| Variation oben und Abstand (%) | Variation von Ansatzbreite, Abstand und Länge kurzer Schraffen |
+
 
 **Ein Werkzeug für alle Ausgaben.** Kantenlayer wählen, **Kanten in der Karte auswählen** anklicken und ein Rechteck über OK und UK ziehen. Die Auswahl wird im offenen Dialog angezeigt. Unter **Erzeugen** Schraffen, Flächen oder beides wählen. **Anwenden** lässt das Fenster für das nächste Paar offen. **OK** verarbeitet die Auswahl und schließt das Fenster. Ohne Auswahl werden alle Paare verarbeitet.
 
@@ -89,9 +105,15 @@ Mit **Füllfarbe, Deckkraft und Umrandung** die Darstellung wählen. Die Felder 
 
 ## English
 
-**Experimental release 0.4.1** · WebGIS Amt Eiderkanal
+### Development and AI assistance
 
-**New in 0.4.1** Variation is derived separately for each stroke and property. Existing geometries stay unchanged. Regenerating with variation may produce a different pattern from 0.4.0.
+Nils Schneekloth developed Hachure Designer for **WebGIS Eiderkanal**, an independent private project, in collaboration with **ChatGPT (OpenAI)**. Nils designed the workflow, defined the cartographic requirements, tested the tool in practice and evaluated the results. ChatGPT generated the code and helped write the documentation.
+
+**Experimental release 0.4.2** · WebGIS Eiderkanal
+
+**New in 0.4.2** Updated bilingual documentation and development credits. The code is unchanged from 0.4.1.
+
+**Since 0.4.1** Variation is derived separately for each stroke and property. Existing geometries stay unchanged. Regenerating with variation may produce a different pattern from 0.4.0.
 
 ### Requirements and tests
 
@@ -104,36 +126,66 @@ The metadata declares versions 3.34–4.99. Only the two installations above wer
 
 QGIS Desktop with Python support provides PyQGIS, Qt via `qgis.PyQt` and the Python standard library. GeoPackage output uses the bundled GDAL/OGR driver and `sqlite3`. No additional plugins, pip packages, accounts or web services are required.
 
-The automated test uses the real dialog with a simulated host interface and API selections. It exercises two consecutive pairs, Apply and OK, temporary layers, reopening, source removal and plugin unload. With default settings the example produces 74 hachures and two areas. The test writes both tables to one GeoPackage, checks feature counts and area validity and detects a duplicate table name. Mouse interaction and installation through the plugin manager require separate manual testing.
+The automated test uses the real dialog with a simulated host interface and API selections. It exercises two consecutive pairs, Apply and OK, temporary layers, reopening, source removal and plugin unload. With both outputs selected and default geometry settings, the example produces 74 hachures and two areas. The test writes both tables to one GeoPackage, checks feature counts and area validity and detects a duplicate table name. Mouse interaction and installation through the plugin manager require separate manual testing.
 
 ### Quick start
 
-For manual installation use **Hachure-Designer-0.4.1.zip**. The GitHub source archive has a different layout.
+For manual installation use **Hachure-Designer-0.4.2.zip**. The GitHub source archive has a different layout.
 
 Hachure Designer generates editable polygons between crest and toe edges. It alternates long and short hachures and supports repeatable variation for historical cartography.
 
 1. Open **Manage and Install Plugins** in QGIS, choose **Install from ZIP** and enable the plugin.
 2. Load **example.geojson** as a vector layer. It contains synthetic open and closed pairs in EPSG:25832.
-3. Open **Vector** and start **Hachure Designer**. Leave all features unselected and use automatic pairing and a temporary output.
+3. Open **Vector** and start **Hachure Designer**. Leave all features unselected and choose **Automatic per pair**, **Hachures and slope areas** and temporary output.
 4. Try zero variation for a regular pattern or zero tip width for pointed ends. Short length is a percentage of the local slope width.
+
+The interface uses German when QGIS is set to German and English otherwise.
+
+| Toolbar | Vector menu |
+|---|---|
+| ![Hachure Designer toolbar icon](HD040_6.png) | ![Vector → Hachure Designer → Hachure Designer](HD040_7.png) |
 
 ### Prepare the edges
 
-Use a projected layer in metres. Mark separate edges in the same layer with **ok** (crest) and **uk** (toe) in **typ**, or **klasse** if typ is absent. Values are case-insensitive and surrounding spaces are ignored. Two nested polygons without holes are also supported. Select one pair at a time for closely spaced slopes. Save source edits first to keep feature IDs stable.
+| Field | Contents |
+|---|---|
+| `typ` | Text. Use `ok` for the crest and `uk` for the toe. |
+| `klasse` | Fallback field used only when `typ` is absent. |
+
+
+Use a projected layer in metres. Store both edges as separate features in the same layer. Values are case-insensitive and surrounding spaces are ignored. Two nested polygons without holes are also supported. Select one pair at a time for closely spaced slopes. Save source edits first to keep feature IDs stable.
 
 For a linked output, **Append only** preserves existing pairs. Clearing it replaces processed pairs including manual changes. Save layer edits after updating. Export temporary results before closing the project.
 
-The dialog screenshots above show custom settings. At 100% short length, both types aim to span the full width. Negative IDs may be temporary. Save edges before generating persistent outputs.
+### Selection and output
 
-### Slope areas
+| Setting | Effect |
+|---|---|
+| Spacing (m) | Target distance between hachures along the crest |
+| Short hachure (%) | Fraction of the local slope width |
+| Crest width / Tip width (m) | Width at the start and end of the stroke |
+| Tip variation (± %) | Variation in tip width |
+| Ring closure tolerance (m) | Maximum gap for closing line ends |
+| Crest, spacing and length variation (%) | Variation in crest width, spacing and short stroke length |
+
 
 **One tool for all outputs.** Choose the edge layer and click **Select edges on map**. Drag a rectangle over both edges. The dialog shows the current selection. Choose hachures, areas or both. **Apply** keeps the window open for the next pair. **OK** processes the selection and closes the window. An empty selection uses all pairs.
 
 **Slope areas from existing hachures** – Select hachures in the linked output layer, or clear the selection to use all its hachures. Each pair produces one complete area using the original loaded edges. Alternatively select crest and toe in the edge layer. Choose colour, opacity and outline. Hachures remain unchanged.
 
+| Edges and output | Area style |
+|---|---|
+| ![Selected pair and hachure settings](HD040_4.png) | ![Green fill at 45% opacity with a dashed outline](HD040_3.png) |
+
+The dialog screenshots above show custom settings. At 100% short length, both types aim to span the full width. Negative IDs may be temporary. Save edges before generating persistent outputs.
+
+### Slope areas
+
 Choose hachures only (default), both, or areas only. To add colour later, select the original edge pairs and choose **Slope areas only**. Open ends are connected. Nested rings leave a hole. The fill defaults to ochre at 35% opacity without an outline. Edit **farbe** (#RRGGBB), **deckkraft** (0 to 100) and **rand** (no, solid, dash) per feature.
 
 **Same as hachure output** creates a temporary layer or adds a separate **Top_Boeschungsflaechen** table to the same GeoPackage. New tables can also be added to existing files. Name conflicts are rejected. Save the project to retain output links. Append only applies independently to each linked output. To restyle selected pairs, choose areas only and disable append only. This rebuilds matching areas from the edges and replaces manual corrections to those areas.
+
+![Hachures along a curved slope on a historical map, with detail inset](HD040_5.png)
 
 ### Troubleshooting
 
@@ -141,10 +193,10 @@ Choose hachures only (default), both, or areas only. To add colour later, select
 - For invalid strips check self-intersections, crossing edges and endpoints. Choose **Open lines** for short open edges if needed.
 - If source edges changed, update the hachures or choose the original edges as input. Split very long sections if prompted.
 
-## License
+## Lizenz · License
 
 GNU General Public License v3.0 · [LICENSE](LICENSE)
 
-SHA-256 · Hachure-Designer-0.4.1.zip
+SHA-256 · Hachure-Designer-0.4.2.zip
 
-`d561037dc21cf363cab25506bdd912b95a5c1640297c5e48b74bfaab13bbb537`
+`938503762fe02c36717cc3394f9e22adeabfaf96c97b716c1708ca4f04ff9815`
