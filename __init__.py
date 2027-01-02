@@ -6,6 +6,11 @@ from math import ceil
 import bisect
 import os
 import hashlib
+import json
+from qgis.core import QgsSettings
+
+STYLE_KEY = 'plugins/boeschungsschraffen/style_v1'
+
 
 
 def tr(de, en):
@@ -144,7 +149,7 @@ def generate(a, b, spacing, short, width, tol, variation, bottom=0.17, jitter=0,
 def field(layer):
     return next((n for n in ('typ', 'klasse') if layer.fields().indexOf(n) >= 0), None)
 
-def edges(layer, all_pairs=False):
+def edges(layer, all_pairs=False, errors=None):
     from qgis.core import QgsFeatureRequest
     name = field(layer)
 
@@ -156,21 +161,72 @@ def edges(layer, all_pairs=False):
         return list(layer.getFeatures(req))
     picked = not all_pairs and layer.selectedFeatureCount() > 0
     fs = list(layer.getSelectedFeatures()) if picked else available()
+    if picked and errors is not None:
+        for f in fs:
+            if kind(f) not in ('ok', 'uk'):
+                errors[f.id()] = tr('Typ muss OK oder UK sein.', 'Expected OK or UK.')
     fs = [f for f in fs if kind(f) in ('ok', 'uk')]
-    if len(fs) == 1 and layer.geometryType() == Qgis.GeometryType.Polygon and picked:
+    if len(fs) == 1 and not errors and layer.geometryType() == Qgis.GeometryType.Polygon and picked:
         a = fs[0]
         g = a.geometry()
         matches = [f for f in available() if kind(f) != kind(a) and (g.contains(f.geometry()) or f.geometry().contains(g))]
         if len(matches) == 1:
             fs.extend(matches)
+        elif errors is not None:
+            errors[a.id()] = tr('Kein eindeutiges Gegenstück.', 'No unique match.')
+            return []
         else:
             raise ValueError(tr('Kein eindeutiges Gegenstück. Bitte OK und UK gemeinsam auswählen.', 'No unique match. Select both the crest and toe.'))
     return fs
 
-def build(layer, spacing=2.5, short=0.52, width=0.76, tol=1.1, variation=0.08, bottom=0.17, jitter=0, mode=0, all_pairs=False, zones=None, only=False, pairs=None):
+def cautious_pairs(features, name, errors):
+    """Match reciprocal nearest neighbours before checking edge roles."""
+    from math import isclose, isfinite
+    nearest = {}
+    def consider(i, j, distance):
+        old = nearest.get(i)
+        if old is None or distance < old[0] and not isclose(distance, old[0], abs_tol=1e-8):
+            nearest[i] = distance, j
+        elif isclose(distance, old[0], abs_tol=1e-8):
+            nearest[i] = old[0], None
+
+    edges_by_id = {f.id(): f for f in features}
+    shapes = {}
+    for i, f in edges_by_id.items():
+        g = f.geometry()
+        if g.isEmpty():
+            errors[i] = tr('Leere Kante.', 'Empty edge.')
+            continue
+        if g.type() == Qgis.GeometryType.Polygon:
+            g = G(g.constGet().boundary())
+        for j, other in shapes.items():
+            distance = g.hausdorffDistance(other)
+            if isfinite(distance) and distance >= 0:
+                consider(i, j, distance)
+                consider(j, i, distance)
+        shapes[i] = g
+    for i in shapes:
+        j = nearest.get(i, (None, None))[1]
+        if j is None or nearest[j][1] != i:
+            errors[i] = tr('Gegenstück fehlt oder ist mehrdeutig.', 'Missing or ambiguous match.')
+        elif i < j:
+            a, b = edges_by_id[i], edges_by_id[j]
+            if str(a[name]).strip().lower() == 'uk':
+                a, b = b, a
+            if str(a[name]).strip().lower() == str(b[name]).strip().lower():
+                errors[i] = errors[j] = tr('Zwei OK oder zwei UK.', 'Two crests or two toes.')
+            else:
+                yield a, b, None
+
+
+class NoValidPairs(ValueError):
+    pass
+
+
+def build(layer, spacing=2.5, short=0.52, width=0.76, tol=1.1, variation=0.08, bottom=0.17, jitter=0, mode=0, all_pairs=False, zones=None, only=False, pairs=None, errors=None):
     if layer.crs().mapUnits() != QgsUnitTypes.DistanceMeters or not field(layer):
         raise ValueError(tr('Meter-KBS und Feld typ oder klasse (ok/uk) erforderlich.', 'Use a metric CRS and a typ or klasse field with ok and uk values.'))
-    fs = edges(layer, all_pairs) if pairs is None else []
+    fs = edges(layer, all_pairs, errors) if pairs is None else []
 
     def points(f):
         g = f.geometry()
@@ -192,7 +248,7 @@ def build(layer, spacing=2.5, short=0.52, width=0.76, tol=1.1, variation=0.08, b
             raise ValueError(tr('Kanten auf Selbstschnitt prüfen.', 'Check the edges for self-intersections.'))
         return pts
     ok, uk = [[f for f in fs if str(f[field(layer)]).strip().lower() == t] for t in ('ok', 'uk')]
-    if pairs is None and (not ok or len(ok) != len(uk) or len(fs) != 2 * len(ok)):
+    if pairs is None and errors is None and (not ok or len(ok) != len(uk) or len(fs) != 2 * len(ok)):
         raise ValueError(tr('Gleich viele OK und UK auswählen, bei Bedarf nur ein Paar.', 'Select equal numbers of crests and toes. Try one pair at a time.'))
     dest = QgsVectorLayer('Polygon?field=ok_id:long&field=uk_id:long&field=nr:integer&field=art:string&field=breite_m:double&field=paar:string(64)', tr('Böschungsschraffen', 'Slope hachures'), 'memory')
     dest.setCrs(layer.crs())
@@ -203,25 +259,48 @@ def build(layer, spacing=2.5, short=0.52, width=0.76, tol=1.1, variation=0.08, b
             h = min(uk, key=lambda x: line(a).hausdorffDistance(line(points(x))))
             uk.remove(h)
             yield f, h, None
-    for f, h, expected in (matched() if pairs is None else pairs):
-        a = points(f)
-        before = len(records)
+    def process_pair(f, h, expected, before):
+        a, b = points(f), points(h)
+        zone = None
+        if errors is not None and mode == 0:
+            closed = [v[0].distance(v[-1]) <= min(tol, line(v).length() / 10) for v in (a, b)]
+            if closed[0] != closed[1]:
+                raise ValueError(tr('Eine Kante geschlossen, die andere offen.', 'One closed edge and one open edge.'))
         pair = hashlib.sha256(bytes(f.geometry().asWkb()) + bytes(h.geometry().asWkb())).hexdigest()
         if expected is not None and pair != expected:
             raise ValueError(tr('Kanten wurden geändert. Bitte Schraffen aktualisieren oder den Kantenlayer wählen.',
                                 'Edges changed. Update hachures or choose the edge layer.'))
         if zones is not None:
-            zone = prepare(a, points(h), tol, mode)[2]
-            zones.append((f.id(), h.id(), pair, zone))
+            zone = prepare(a, b, tol, mode)[2]
+            if zone.isEmpty() or not zone.isGeosValid():
+                raise ValueError(tr("Ungültige Fläche.", "Invalid area."))
         if only:
-            continue
-        for geom, i, size in generate(a, points(h), spacing, short, width, tol, variation, bottom, jitter, mode):
+            return pair, zone
+        for geom, i, size in generate(a, b, spacing, short, width, tol, variation, bottom, jitter, mode):
             rec = QgsFeature(dest.fields())
             rec.setAttributes([f.id(), h.id(), i + 1, 'kurz' if i % 2 else 'lang', size, pair])
             rec.setGeometry(geom)
             records.append(rec)
         if len(records) == before:
             raise ValueError(tr('Keine passenden Schraffen.', 'No matching hachures.'))
+        return pair, zone
+
+    if pairs is None:
+        pairs = matched() if errors is None else cautious_pairs(fs, field(layer), errors)
+    for f, h, expected in pairs:
+        before = len(records)
+        try:
+            signature, zone = process_pair(f, h, expected, before)
+        except (ValueError, ZeroDivisionError, OverflowError) as exc:
+            del records[before:]
+            if errors is None:
+                raise
+            errors[f.id()] = errors[h.id()] = str(exc)
+            continue
+        if zones is not None:
+            zones.append((f.id(), h.id(), signature, zone))
+    if not records and not zones:
+        raise NoValidPairs(tr('Keine gültigen Paare. Ausgabe unverändert.', 'No valid pairs. Output unchanged.'))
     if only:
         return None
     if not dest.dataProvider().addFeatures(records)[0]:
@@ -342,9 +421,27 @@ class Plugin:
         self.iface.addToolBarIcon(self.action)
         self.iface.addPluginToVectorMenu('Hachure Designer', self.action)
 
+        from .remove import RemoveTool, TITLE
+        self.remove_tool = RemoveTool(self.iface)
+        self.erase = QAction(QIcon(os.path.join(os.path.dirname(__file__), 'remove.svg')), TITLE, self.iface.mainWindow())
+        self.erase.setCheckable(True)
+        self.remove_tool.setAction(self.erase)
+        self.erase.triggered.connect(self.toggle_remove)
+        self.iface.addToolBarIcon(self.erase)
+        self.iface.addPluginToVectorMenu('Hachure Designer', self.erase)
         self.dialog = None
 
+    def toggle_remove(self, checked):
+        if checked:
+            self.iface.mapCanvas().setMapTool(self.remove_tool)
+            self.iface.messageBar().pushInfo(self.erase.text(), tr('Fläche oder Schraffe anklicken. Esc beendet das Werkzeug.',
+                                                                 'Click an area or hachure. Press Esc to exit.'))
+        else:
+            self.iface.actionPan().trigger()
+
     def launch(self, checked=False):
+        if self.iface.mapCanvas().mapTool() == self.remove_tool:
+            self.iface.actionPan().trigger()
         if self.dialog is not None:
             self.dialog.showNormal()
             self.dialog.raise_()
@@ -357,6 +454,11 @@ class Plugin:
             QMessageBox.warning(self.iface.mainWindow(), tr('Schraffen', 'Hachures'), str(exc))
 
     def unload(self):
+        self.iface.mapCanvas().unsetMapTool(self.remove_tool)
+        self.iface.removeToolBarIcon(self.erase)
+        self.iface.removePluginVectorMenu('Hachure Designer', self.erase)
+        self.erase.deleteLater()
+        self.remove_tool.deleteLater()
         _live.discard(self)
         self.action.triggered.disconnect(self.launch)
         self.iface.removeToolBarIcon(self.action)
@@ -500,7 +602,53 @@ class Plugin:
             d.edge_input = linked is None
             refresh()
             describe()
+        from qgis.PyQt.QtGui import QColor
+        from qgis.PyQt.QtWidgets import QHBoxLayout
+        def snapshot():
+            return [[box.value() for box in boxes], mode.currentIndex(), d.edge_product, list(style.style())]
+
+        def restore(data):
+            values, shape, output, fill = data
+            color, opacity, outline = fill
+            if (len(values) != len(boxes) or not all(type(v) in (float, int) and box.minimum() <= v <= box.maximum()
+                    for box, v in zip(boxes, values)) or type(shape) != int or type(output) != int
+                    or shape not in range(3) or output not in range(3) or not isinstance(color, str)
+                    or not QColor(color).isValid() or type(opacity) != int or not 0 <= opacity <= 100
+                    or outline not in ('no', 'solid', 'dash')):
+                raise ValueError('Invalid style')
+            for box, value in zip(boxes, values):
+                box.setValue(value)
+            mode.setCurrentIndex(shape)
+            d.edge_product = output
+            if current()[1] is None:
+                product.setCurrentIndex(output)
+            style.color.setColor(QColor(color))
+            style.opacity.setValue(opacity)
+            style.outline.setCurrentIndex(('no', 'solid', 'dash').index(outline))
+
         d.edge_product = 0
+        defaults = snapshot()
+        try:
+            restore(json.loads(QgsSettings().value(STYLE_KEY, 'null')))
+        except (ValueError, TypeError):
+            pass
+
+        def save_style():
+            settings = QgsSettings()
+            settings.setValue(STYLE_KEY, json.dumps(snapshot()))
+            settings.sync()
+            self.iface.messageBar().pushInfo('Hachure Designer', tr('Stil im QGIS-Profil gespeichert.', 'Style saved in QGIS profile.'))
+
+        row = QHBoxLayout()
+        for key, title, action in [
+                ('saveStyle', tr('Stil als Standard speichern', 'Save style as default'), save_style),
+                ('resetStyle', tr('Werkseinstellungen laden', 'Load factory defaults'), lambda: restore(defaults))]:
+            control = QPushButton(title)
+            control.setObjectName(key)
+            control.setAutoDefault(False)
+            control.clicked.connect(action)
+            row.addWidget(control)
+        form.addRow(row)
         source.currentIndexChanged.connect(input_changed)
         def change_product(*args):
             if product.isEnabled():
@@ -511,6 +659,46 @@ class Plugin:
                 target.setCurrentIndex(target.findData(previous))
         product.currentIndexChanged.connect(change_product)
         input_changed()
+        skip = QCheckBox(tr('Fehlerhafte Böschungen ignorieren und markieren', 'Skip and select faulty slopes'))
+        skip.setObjectName('skipErrors')
+        skip.setToolTip(tr('Fehler werden pink hervorgehoben. Die Auswahl bleibt erhalten.',
+                           'Errors are highlighted in pink. The selection stays unchanged.'))
+        from qgis.gui import QgsRubberBand
+        canvas = self.iface.mapCanvas()
+        bands = []
+        report = QLabel()
+        report.setWordWrap(True)
+        report.setObjectName('errorReport')
+        report.hide()
+        select_bad = QPushButton(tr('Nur Fehlerkanten auswählen', 'Select only faulty edges'))
+        select_bad.setObjectName('selectErrors')
+        select_bad.setAutoDefault(False)
+        select_bad.hide()
+        bad_ids = []
+
+        def clear_marks(*args):
+            while bands:
+                band = bands.pop()
+                band.hide()
+                canvas.scene().removeItem(band)
+            bad_ids.clear()
+            report.hide()
+            select_bad.hide()
+            info.setToolTip('')
+
+        def select_errors():
+            layer = current()[0]
+            ids = [i for i in bad_ids if layer.getFeature(i).isValid()]
+            if ids:
+                self.iface.setActiveLayer(layer)
+                layer.selectByIds(ids)
+
+        select_bad.clicked.connect(select_errors)
+        source.currentIndexChanged.connect(clear_marks)
+        skip.toggled.connect(clear_marks)
+        form.addRow(report)
+        form.addRow(select_bad)
+        form.addRow(skip)
         form.addRow(addonly)
         form.addRow(QLabel(tr('Aktualisieren ersetzt die bearbeiteten Paare. Andere bleiben erhalten.', 'Updating replaces processed pairs and keeps all others.')))
         flags = QDialogButtonBox.StandardButton
@@ -520,12 +708,55 @@ class Plugin:
 
         def process(close):
             layer, hatches = current()
+            errors = {} if skip.isChecked() else None
+
+            clear_marks()
+
+            def mark_errors(result):
+                if not errors:
+                    return
+                shapes = []
+                for i in errors:
+                    feature = layer.getFeature(i)
+                    if not feature.isValid():
+                        continue
+                    bad_ids.append(i)
+                    g = feature.geometry()
+                    if g.isEmpty():
+                        continue
+                    if g.type() == Qgis.GeometryType.Polygon:
+                        g = G(g.constGet().boundary())
+                    if not g.isEmpty():
+                        shapes.append(g)
+                if shapes:
+                    for width, color in [(9, '#ffffff'), (5, '#ff007f')]:
+                        band = QgsRubberBand(canvas, Qgis.GeometryType.Line)
+                        bands.append(band)
+                        band.setData(0, 'faultyEdges')
+                        band.setColor(QColor(color))
+                        band.setWidth(width)
+                        band.setZValue(10000 - width)
+                        for index, shape in enumerate(shapes):
+                            band.addGeometry(shape, layer, index == len(shapes) - 1)
+                        band.show()
+                select_bad.setVisible(bool(bad_ids))
+                groups = {}
+                for i, reason in errors.items():
+                    groups.setdefault(reason, []).append(str(i))
+                details = '\n'.join(reason + '  (FID ' + ', '.join(keys) + ')' for reason, keys in groups.items())
+                summary = result + tr(f' · {len(bad_ids)} Fehlerkanten (pink)', f' · {len(bad_ids)} faulty edges (pink)')
+                report.setText(summary + '\n' + details[:120])
+                report.setToolTip(details)
+                report.show()
+                self.iface.messageBar().pushWarning('Hachure Designer', summary + ' · ' + details[:400])
+                info.setToolTip(details)
+
             a, b, c, foot, jitter, e, h = [box.value() for box in boxes]
             try:
                 zones = [] if area.isEnabled() else None
                 out = build(layer, a, b / 100, c, e, h / 100, foot, jitter / 100,
                             mode.currentIndex(), zones=zones, only=not target.isEnabled(),
-                            pairs=areas.linked_pairs(layer, hatches) if hatches is not None else None)
+                            pairs=areas.linked_pairs(layer, hatches, errors) if hatches is not None else None, errors=errors)
                 batches = []
                 if out is not None:
                     batches.append((target.currentData(), out, 'Schraffen'))
@@ -576,12 +807,20 @@ class Plugin:
                     if table == 'Schraffen':
                         above = dest
                 self.iface.setActiveLayer(hatches if hatches is not None else layer)
-                self.iface.messageBar().pushInfo('Hachure Designer', ' · '.join(messages))
-                if close:
+                if errors:
+                    mark_errors(' · '.join(messages))
+                else:
+                    self.iface.messageBar().pushInfo('Hachure Designer', ' · '.join(messages))
+                if close and not errors:
                     d.accept()
                 else:
                     refresh()
                     describe()
+            except NoValidPairs as exc:
+                if errors:
+                    mark_errors(str(exc))
+                else:
+                    QMessageBox.warning(d, 'Hachure Designer', str(exc))
             except Exception as exc:
                 QMessageBox.warning(d, 'Hachure Designer', str(exc))
 
@@ -600,6 +839,7 @@ class Plugin:
                             combo.removeItem(i)
 
         def cleanup(*args):
+            clear_marks()
             project.layersWillBeRemoved.disconnect(removing)
             for item in watched.values():
                 item.selectionChanged.disconnect(describe)

@@ -1,12 +1,35 @@
-# Hachure Designer 0.4.2
+# Hachure Designer 0.4.5
+
+**[GitHub-Vorabversion · GitHub pre-release 0.4.5](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/releases/tag/v0.4.5)**
+
+Die Abbildungen zeigen eine frühere Version. Die neue Schaltfläche mit rotem Minus und die Stiloptionen sind dort noch nicht zu sehen.
+
+The screenshots show an earlier version without the red minus button and style controls.
+
+Fehlende Farbe oder Deckkraft sowie 0 % ergeben eine transparente Füllung. Missing colour or opacity and zero opacity produce a transparent fill.
+
+### 0.4.5 · Böschung entfernen / Remove slope
+
+Mit dem zweiten Button (rotes Minus) auf eine sichtbare Schraffe oder in den zugehörigen Flächenstreifen klicken. Die Bestätigung zeigt Layer und Objektzahlen. Bitte vor dem Bestätigen prüfen. Nur die aktuell verknüpften Ausgaben mit derselben Paar-ID werden bearbeitet, auch wenn ein zugehöriger Layer ausgeblendet ist. OK und UK bleiben erhalten. Bei überlappenden Treffern eine eindeutige Stelle wählen. Esc oder Rechtsklick beendet das Werkzeug. Änderungen in jedem betroffenen Layer separat speichern oder rückgängig machen. Eine erneute Erzeugung aus den Kanten kann die Böschung wiederherstellen. Z-Koordinaten der Eingabe bleiben erhalten. Die Berechnung und Ausgabe erfolgen in 2D.
+
+Use the second button (red minus) and click a visible hachure or the corresponding area strip. Check the listed layers and feature counts before confirming. Only currently linked outputs with the same pair ID are edited, including hidden counterparts. Source edges are retained. For overlapping hits, choose an unambiguous location. Esc or right-click exits. Save or undo separately in each affected layer. Regenerating from the edges can recreate the slope. Input Z coordinates are preserved. Calculation and output are 2D.
+
+### Neu in 0.4.3 · New in 0.4.3
+
+**Stil als Standard speichern** merkt sich die Schraffenparameter, Kantenform, Ringschluss, Ausgabeart und Flächengestaltung im aktuellen QGIS-Profil. Der Standard gilt projektübergreifend für neue Durchläufe. Für den ursprünglichen Standard **Werkseinstellungen laden** und erneut speichern. Layer, Auswahl, Überschreiben und Fehlerbehandlung bleiben davon unabhängig.
+
+**Fehlerhafte Böschungen ignorieren und markieren** ist zunächst ausgeschaltet. Aktiviert verarbeitet das Werkzeug bei direkter Kantenauswahl nur gegenseitig eindeutig nächste Nachbarn nach Hausdorff-Distanz mit je einer OK und UK. Bei eng benachbarten Böschungen im Zweifel ein Paar separat auswählen. Bei verknüpften Schraffen gelten die gespeicherten Kantenpaare. Fehlerhafte Paare werden ausgelassen, bestehende Ergebnisse bleiben für diese Paare erhalten. Ab 0.4.4 bleiben die ausgewählten Kanten erhalten. Das Fenster bleibt bei Fehlern offen und hebt die betroffenen Geometrien pink mit weißem Rand hervor. **Nur Fehlerkanten auswählen** reduziert die Auswahl im Kantenlayer auf die auffälligen Kanten. Die Markierung zeigt das letzte Prüfergebnis. Nach der Korrektur erneut anwenden oder das Fenster schließen, um sie zu entfernen. Zwei vertauschte Rollen lassen sich ohne Höheninformation nicht zuverlässig erkennen.
+
+**Save style as default** stores hachure parameters, edge type, closure tolerance, output type and area styling across projects in the current QGIS profile. To restore the original default, **Load factory defaults** and save again. Layers, selection, overwrite and error handling are independent of this preference.
+
+**Skip and select faulty slopes** is off by default. When enabled for direct edge input, only unique mutual nearest neighbours by Hausdorff distance with one crest and one toe are processed. Select a single pair if nearby slopes are ambiguous. Linked hachures use stored pairs. Failed pairs retain existing results. Since 0.4.4 the original selection is preserved. On errors the dialog stays open and highlights faulty edges in pink with a white outline. **Select only faulty edges** restricts the edge layer selection to those features. Highlights show the last check. Apply again after correcting the edges or close the dialog to clear the highlights. Swapped roles cannot be reliably identified without height information.
 
 **Böschungsschraffen und farbige Böschungsflächen für QGIS** · Editable slope hachures and fills for QGIS
 
-[Hachure-Designer-0.4.2.zip](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/releases/download/v0.4.2/Hachure-Designer-0.4.2.zip) · Experimental · GPL-3.0
 
 | Historische Karte · Historical map | Vektordaten · Vector layers |
 |---|---|
-| ![Böschungen auf historischer Karte · Slopes on a historical map](HD040_1.png) | ![Schraffen und Flächen · Hachures and fills without the basemap](HD040_2.png) |
+| ![Böschungen auf historischer Karte · Slopes on a historical map](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_1.png) | ![Schraffen und Flächen · Hachures and fills without the basemap](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_2.png) |
 
 [Deutsch](#deutsch) · [English](#english) · [GitHub](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen) · [Issues](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/issues)
 
@@ -16,7 +39,7 @@
 
 Nils Schneekloth hat Hachure Designer im unabhängigen privaten Projekt **WebGIS Eiderkanal** gemeinsam mit **ChatGPT (OpenAI)** entwickelt. Nils erarbeitete das fachliche Konzept und die kartografischen Anforderungen, testete das Werkzeug in der Praxis und bewertete die Ergebnisse. ChatGPT erzeugte den Programmcode und unterstützte die Dokumentation.
 
-**Experimentelle Version 0.4.2** · WebGIS Eiderkanal
+**Experimentelle Version 0.4.5** · WebGIS Eiderkanal
 
 **Neu in 0.4.2** Die zweisprachige Anleitung und die Angaben zur Entwicklung wurden ergänzt. Der Programmcode ist gegenüber 0.4.1 unverändert.
 
@@ -37,7 +60,7 @@ Der Bereich 3.34–4.99 in den Metadaten gibt die vorgesehenen Versionen an. Get
 
 ### Schnellstart
 
-Für die manuelle Installation die gepackte Datei **Hachure-Designer-0.4.2.zip** verwenden. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Verzeichnisstruktur.
+Für die manuelle Installation die gepackte Datei **Hachure-Designer-0.4.5.zip** verwenden. Das automatisch erzeugte GitHub-Quellarchiv hat eine andere Verzeichnisstruktur.
 
 Hachure Designer erzeugt lange und kurze Böschungsschraffen als einzeln bearbeitbare Polygone. Die Oberfläche folgt der QGIS-Sprache. Für andere Sprachen als Deutsch erscheint Englisch.
 
@@ -48,7 +71,7 @@ Hachure Designer erzeugt lange und kurze Böschungsschraffen als einzeln bearbei
 
 | Werkzeugleiste · Toolbar | Menü · Menu |
 |---|---|
-| ![Hachure Designer](HD040_6.png) | ![Vektor → Hachure Designer → Hachure Designer](HD040_7.png) |
+| ![Hachure Designer](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_6.png) | ![Vektor → Hachure Designer → Hachure Designer](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_7.png) |
 
 ### Kanten vorbereiten
 
@@ -81,7 +104,7 @@ Bei verknüpfter Ausgabe schützt **Nur ergänzen** bestehende Paare. Ohne Haken
 
 | Kanten und Ausgabe · Edges and output | Flächenstil · Area style |
 |---|---|
-| ![Dialog für Kantenpaar und Schraffen](HD040_4.png) | ![Grüne Füllung mit 45 Prozent Deckkraft und gestricheltem Rand](HD040_3.png) |
+| ![Dialog für Kantenpaar und Schraffen](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_4.png) | ![Grüne Füllung mit 45 Prozent Deckkraft und gestricheltem Rand](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_3.png) |
 
 Die Dialogbilder zeigen eine individuelle Einstellung. Bei **100 %** für die kurze Schraffe wird die volle Breite angestrebt. Negative Objekt-IDs können vor dem Speichern auftreten. Für spätere Aktualisierungen die Kanten zuerst speichern.
 
@@ -93,7 +116,7 @@ Mit **Füllfarbe, Deckkraft und Umrandung** die Darstellung wählen. Die Felder 
 
 **Wie Schraffenausgabe** legt die Flächen temporär oder als eigene Tabelle **Top_Boeschungsflaechen** im selben GeoPackage an. **Neue Tabelle in GeoPackage** erlaubt auch die Wahl einer bestehenden Datei. Gleichnamige Tabellen werden abgelehnt. Zum Ergänzen den verknüpften Layer verwenden und das Projekt für die Verknüpfung speichern. **Nur ergänzen** wirkt für beide Ausgaben separat. Für eine neue Farbe bei bestehenden Flächen nur die gewünschten Kanten auswählen, **Nur Böschungsflächen** wählen und den Haken bei **Nur ergänzen** entfernen. Die ausgewählten Flächen werden aus den Kanten neu aufgebaut und manuelle Änderungen an diesen Flächen gehen verloren.
 
-![Schraffen entlang einer gebogenen Böschung mit Detailansicht](HD040_5.png)
+![Schraffen entlang einer gebogenen Böschung mit Detailansicht](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_5.png)
 
 *Gebogene Böschung auf einer historischen Karte · Curved slope on a historical map.*
 
@@ -109,7 +132,7 @@ Mit **Füllfarbe, Deckkraft und Umrandung** die Darstellung wählen. Die Felder 
 
 Nils Schneekloth developed Hachure Designer for **WebGIS Eiderkanal**, an independent private project, in collaboration with **ChatGPT (OpenAI)**. Nils designed the workflow, defined the cartographic requirements, tested the tool in practice and evaluated the results. ChatGPT generated the code and helped write the documentation.
 
-**Experimental release 0.4.2** · WebGIS Eiderkanal
+**Experimental release 0.4.5** · WebGIS Eiderkanal
 
 **New in 0.4.2** Updated bilingual documentation and development credits. The code is unchanged from 0.4.1.
 
@@ -130,7 +153,7 @@ The automated test uses the real dialog with a simulated host interface and API 
 
 ### Quick start
 
-For manual installation use **Hachure-Designer-0.4.2.zip**. The GitHub source archive has a different layout.
+For manual installation use **Hachure-Designer-0.4.5.zip**. The GitHub source archive has a different layout.
 
 Hachure Designer generates editable polygons between crest and toe edges. It alternates long and short hachures and supports repeatable variation for historical cartography.
 
@@ -143,7 +166,7 @@ The interface uses German when QGIS is set to German and English otherwise.
 
 | Toolbar | Vector menu |
 |---|---|
-| ![Hachure Designer toolbar icon](HD040_6.png) | ![Vector → Hachure Designer → Hachure Designer](HD040_7.png) |
+| ![Hachure Designer toolbar icon](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_6.png) | ![Vector → Hachure Designer → Hachure Designer](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_7.png) |
 
 ### Prepare the edges
 
@@ -175,7 +198,7 @@ For a linked output, **Append only** preserves existing pairs. Clearing it repla
 
 | Edges and output | Area style |
 |---|---|
-| ![Selected pair and hachure settings](HD040_4.png) | ![Green fill at 45% opacity with a dashed outline](HD040_3.png) |
+| ![Selected pair and hachure settings](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_4.png) | ![Green fill at 45% opacity with a dashed outline](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_3.png) |
 
 The dialog screenshots above show custom settings. At 100% short length, both types aim to span the full width. Negative IDs may be temporary. Save edges before generating persistent outputs.
 
@@ -185,7 +208,7 @@ Choose hachures only (default), both, or areas only. To add colour later, select
 
 **Same as hachure output** creates a temporary layer or adds a separate **Top_Boeschungsflaechen** table to the same GeoPackage. New tables can also be added to existing files. Name conflicts are rejected. Save the project to retain output links. Append only applies independently to each linked output. To restyle selected pairs, choose areas only and disable append only. This rebuilds matching areas from the edges and replaces manual corrections to those areas.
 
-![Hachures along a curved slope on a historical map, with detail inset](HD040_5.png)
+![Hachures along a curved slope on a historical map, with detail inset](https://github.com/Nils-Sch/QGIS-Boeschungsschraffen/raw/v0.4.2/HD040_5.png)
 
 ### Troubleshooting
 
@@ -196,7 +219,3 @@ Choose hachures only (default), both, or areas only. To add colour later, select
 ## Lizenz · License
 
 GNU General Public License v3.0 · [LICENSE](LICENSE)
-
-SHA-256 · Hachure-Designer-0.4.2.zip
-
-`938503762fe02c36717cc3394f9e22adeabfaf96c97b716c1708ca4f04ff9815`

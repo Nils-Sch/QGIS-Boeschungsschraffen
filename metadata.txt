@@ -4,7 +4,7 @@ description=Create editable, tapered slope hachure polygons between crest and to
 description[de]=Erzeugt bearbeitbare Böschungsschraffen als Polygone zwischen Ober- und Unterkanten.
 about=WebGIS Eiderkanal is an independent private project by Nils Schneekloth. He designed the workflow, defined the cartographic requirements and tested the results. ChatGPT (OpenAI) generated the code and helped write the documentation. Draw alternating long and short hachures from open lines, rings or two nested polygons. Optionally create filled slope areas with per-feature colour, opacity and outline. Choose widths at both ends and reproducible variation for historical maps. Requires a projected layer in metres with a typ or klasse field containing ok and uk. English and German interface. Uses only PyQGIS, bundled Qt bindings and the Python standard library. GeoPackage output uses bundled GDAL/OGR and sqlite3. No additional installation required. Automated tests on Windows 11 with QGIS 3.44.15 and 4.2.3.
 about[de]=WebGIS Eiderkanal ist ein unabhängiges privates Projekt von Nils Schneekloth. Er entwickelte das Konzept, legte die kartografischen Anforderungen fest und prüfte die Ergebnisse in der Praxis. ChatGPT (OpenAI) erzeugte den Programmcode und unterstützte die Dokumentation. Das Werkzeug erzeugt Schraffen und optional farbige Flächen aus Linien, Ringen oder verschachtelten Polygonen. Erforderlich sind ein projiziertes KBS mit Metern und ein Textfeld typ oder ersatzweise klasse mit ok und uk. Keine zusätzlichen Abhängigkeiten. Automatisiert getestet unter Windows 11 mit QGIS 3.44.15 und 4.2.3.
-version=0.4.2
+version=0.4.5
 qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 supportsQt6=True
@@ -18,6 +18,9 @@ category=Vector
 tags=hachures,embankment,cartography,historical maps,Böschungsschraffen
 experimental=True
 icon=icon.svg
-changelog=0.4.2 - Bilingual documentation and development credits. Zweisprachige Anleitung und Angaben zur Entwicklung.
+changelog=0.4.5 - Einzelne Böschung mit Schraffen entfernen. Remove a slope area and its hachures by clicking the map.
+    0.4.4 - Fehlerkanten pink mit weißem Rand markieren, Auswahl erhalten. Highlight faulty edges in pink with a white outline and preserve selection.
+    0.4.3 - Save default style, skip and select faulty slopes. Standardstil speichern, fehlerhafte Böschungen überspringen und markieren. Transparente Füllung bei fehlender Farbe, fehlender Deckkraft oder 0 %. Transparent fill for missing colour or opacity and zero opacity.
+    0.4.2 - Bilingual documentation and development credits. Zweisprachige Anleitung und Angaben zur Entwicklung.
     0.4.1 - Deterministic per-stroke variation replaces the previous random generator. Regenerated strokes may differ.
     0.4.0 - Live selection with Apply, optional slope area polygons, shared GeoPackage output, English and German interface, Qt 6 support, documentation and example data.

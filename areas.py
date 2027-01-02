@@ -29,11 +29,11 @@ def make_layer(src, zones, style):
     if not out.dataProvider().addFeatures(rows)[0]:
         raise ValueError(tr('Flächen nicht gespeichert.', 'Failed to store areas.'))
     out.updateExtents()
-    symbol = QgsFillSymbol.createSimple({'color': '175,145,100,90',
+    symbol = QgsFillSymbol.createSimple({'color': '175,145,100,0',
                                          'outline_color': '76,63,46',
                                          'outline_width': '0.18'})
     props = QgsSymbolLayer.Property
-    for key, expr in [(props.FillColor, """set_color_part("farbe",'alpha',round(2.55 * "deckkraft"))"""),
+    for key, expr in [(props.FillColor, """CASE WHEN coalesce(trim("farbe"), '') = '' OR coalesce("deckkraft", 0) <= 0 THEN color_rgba(0,0,0,0) ELSE set_color_part(trim("farbe"),'alpha',round(255.0 * clamp(0,"deckkraft",100) / 100)) END"""),
                       (props.StrokeStyle, '"rand"')]:
         symbol.symbolLayer(0).setDataDefinedProperty(key, QgsProperty.fromExpression(expr))
     out.renderer().setSymbol(symbol)
@@ -93,7 +93,7 @@ class Settings(QDialog):
             self.outline.setCurrentIndex(('no', 'solid', 'dash').index(outline))
 
 
-def linked_pairs(src, hatches):
+def linked_pairs(src, hatches, errors=None):
     """Use complete source edges, even when only a short hachure is selected."""
     from . import field
     rows = hatches.getSelectedFeatures() if hatches.selectedFeatureCount() else hatches.getFeatures()
@@ -105,6 +105,9 @@ def linked_pairs(src, hatches):
         a, b = src.getFeature(ok), src.getFeature(uk)
         if not (a.isValid() and b.isValid() and str(a[name]).strip().lower() == 'ok'
                 and str(b[name]).strip().lower() == 'uk'):
+            if errors is not None:
+                errors[ok] = errors[uk] = tr('OK/UK fehlt oder Typ falsch.', 'Missing or misclassified edge.')
+                continue
             raise ValueError(tr('OK/UK nicht gefunden. Bitte den Kantenlayer wählen.',
                                 'Missing crest/toe. Choose the edge layer.'))
         yield a, b, signature
